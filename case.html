@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Customer Churn Analysis - Case Study Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            color: #2c3e50;
+            line-height: 1.65;
+        }
+        
+        .page {
+            width: 8.5in;
+            min-height: 11in;
+            margin: 0.5in auto;
+            padding: 0.75in;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            page-break-after: always;
+            position: relative;
+        }
+        
+        .title-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5in;
+            min-height: 11in;
+        }
+        
+        .title-page h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+        
+        .title-page .subtitle {
+            font-size: 22px;
+            margin-bottom: 40px;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+        
+        .title-page .divider {
+            width: 100px;
+            height: 3px;
+            background: white;
+            margin: 30px auto;
+            opacity: 0.6;
+        }
+        
+        .title-page .meta {
+            font-size: 13px;
+            margin-top: 60px;
+            opacity: 0.85;
+        }
+        
+        .title-page .meta p {
+            margin: 8px 0;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 26px;
+            margin: 0 0 12px 0;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 8px;
+            font-weight: 700;
+            page-break-after: avoid;
+        }
+        
+        h2 {
+            color: #764ba2;
+            font-size: 16px;
+            margin: 18px 0 10px 0;
+            font-weight: 600;
+            page-break-after: avoid;
+        }
+        
+        p {
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-align: justify;
+            color: #444;
+            line-height: 1.7;
+        }
+        
+        .visualization {
+            margin: 18px 0;
+            text-align: center;
+            page-break-inside: avoid;
+            padding: 8px 0;
+        }
+        
+        .visualization img {
+            max-width: 95%;
+            max-height: 300px;
+            height: auto;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin: 10px 0;
+            border: 1px solid #eee;
+        }
+        
+        .chart-caption {
+            font-size: 10px;
+            color: #666;
+            margin-top: 6px;
+            font-style: italic;
+            line-height: 1.3;
+        }
+        
+        .key-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 14px 0;
+        }
+        
+        .metric-box {
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8faff 100%);
+            padding: 14px;
+            border-left: 4px solid #667eea;
+            border-radius: 6px;
+            font-size: 11px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+        
+        .metric-label {
+            color: #555;
+            font-weight: 500;
+            font-size: 10px;
+        }
+        
+        .insights-list {
+            background: #fff8e1;
+            padding: 12px;
+            border-left: 4px solid #ffc107;
+            margin: 12px 0;
+            border-radius: 6px;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        
+        .insights-list ul {
+            list-style-position: inside;
+            margin-left: 5px;
+        }
+        
+        .insights-list li {
+            margin: 5px 0;
+            color: #333;
+        }
+        
+        .recommendation-box {
+            background: #e8f5e9;
+            padding: 12px;
+            border-left: 4px solid #28a745;
+            margin: 10px 0;
+            border-radius: 6px;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        
+        .recommendation-box strong {
+            color: #155724;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 10px;
+            page-break-inside: avoid;
+        }
+        
+        table th {
+            background: linear-gradient(135deg, #667eea 0%, #5a67d8 100%);
+            color: white;
+            padding: 8px 6px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 7px 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        table tr:nth-child(even) {
+            background: #f7fafc;
+        }
+        
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(to right, #667eea, #764ba2, transparent);
+            margin: 16px 0;
+            border-radius: 1px;
+        }
+        
+        .footer {
+            text-align: center;
+            font-size: 9px;
+            color: #999;
+            margin-top: 16px;
+            padding-top: 8px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-weight: 600;
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .page {
+                margin: 0;
+                box-shadow: none;
+                page-break-after: always;
+            }
+            .page:last-child {
+                page-break-after: avoid;
+            }
+        }
+        
+        @page {
+            size: A4;
+            margin: 0.75in;
+        }
+    </style>
+</head>
+<body>
+
+<!-- PAGE 1: TITLE PAGE -->
+<div class="page title-page">
+    <h1>E-Commerce Customer<br>Churn Analysis</h1>
+    <p class="subtitle">Data-Driven Insights & Predictive Modeling</p>
+    <div class="divider"></div>
+    <p class="subtitle" style="font-size: 16px; font-weight: 400;">A Comprehensive Visualization Case Study</p>
+    <div class="meta">
+        <p style="margin-top: 40px; font-weight: 500;">December 2025</p>
+        <p>Data Science & Analytics</p>
+        <p>7,500+ Customers Analyzed | 5 Visualization Techniques</p>
+    </div>
+</div>
+
+<!-- PAGE 2: EXECUTIVE SUMMARY -->
+<div class="page">
+    <h1>Executive Summary</h1>
+    
+    <p>This case study analyzes customer churn patterns in a mid-scale e-commerce platform with 7,500+ active users, employing <span class="highlight">advanced data visualization techniques</span> to identify churn drivers, segment at-risk customers, and develop retention strategies.</p>
+    
+    <div class="key-metrics">
+        <div class="metric-box">
+            <div class="metric-value">12.5%</div>
+            <div class="metric-label">Overall Churn Rate</div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-value">7,500+</div>
+            <div class="metric-label">Customers Analyzed</div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-value">16%</div>
+            <div class="metric-label">Peak Churn (July)</div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-value">-38%</div>
+            <div class="metric-label">Post-Implementation</div>
+        </div>
+    </div>
+    
+    <h2>Visualization Approach</h2>
+    <p>Multiple visualization methods were employed: time-series for trends, comparative charts for segmentation, correlation matrices for feature importance, horizontal bars for root cause analysis, and pie charts for distribution patterns.</p>
+    
+    <div class="section-divider"></div>
+    
+    <h2>Key Findings</h2>
+    <div class="insights-list">
+        <ul>
+            <li><strong>Temporal:</strong> July peak (16%) coincides with competitor campaigns</li>
+            <li><strong>Segments:</strong> Dormant customers 65% churn vs. premium 8%</li>
+            <li><strong>Drivers:</strong> Shipping (85) + service (72) = 67% of impact</li>
+            <li><strong>Predictors:</strong> Purchase frequency strongest (r = -0.82)</li>
+            <li><strong>Reasons:</strong> 35% switched to competitors, 28% poor experience</li>
+        </ul>
+    </div>
+    
+    <div class="footer">Page 1 of 5</div>
+</div>
+
+<!-- PAGE 3: TREND ANALYSIS -->
+<div class="page">
+    <h1>Temporal & Segment Analysis</h1>
+    
+    <div class="visualization">
+        <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/1e496cf17629a2b296e72d1f1c0c9a80/9540867f-1231-4450-a0be-e9bc4a7c7e6a/2c5673b4.png" alt="Trend Chart">
+        <div class="chart-caption"><strong>Figure 1:</strong> Time-series line chart reveals seasonal patterns. July peak (16%) enables early warning for competitive threats and seasonal retention planning.</div>
+    </div>
+    
+    <h2>Trend Insights</h2>
+    <p>The <span class="highlight">line chart</span> reveals cyclical churn: 8% baseline (Q1) → escalation (Q2-Q3) → 16% peak (July) → declining (Q4). Pattern correlates with seasonal retail competition. Seasonality-based strategies could reduce churn by 25-30%.</p>
+    
+    <div class="visualization">
+        <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/1e496cf17629a2b296e72d1f1c0c9a80/41eee1ed-3d4e-47f6-963b-615f521c9e4a/fdcfbca0.png" alt="Segment Chart">
+        <div class="chart-caption"><strong>Figure 2:</strong> Stacked bar reveals segment-specific patterns. Premium 92% retention vs. dormant 35%. Enables targeted segment interventions.</div>
+    </div>
+    
+    <h2>Segmentation Insights</h2>
+    <p>The <span class="highlight">stacked bar</span> clearly demonstrates patterns by segment. Premium customers (920, 92% retention) are stable. Dormant customers (1,000, 35% retention) present highest risk requiring 650 win-back interventions. New customers (3,000, 85% retention) need intensive onboarding.</p>
+    
+    <div class="footer">Page 2 of 5</div>
+</div>
+
+<!-- PAGE 4: ROOT CAUSE ANALYSIS -->
+<div class="page">
+    <h1>Root Cause & Feature Importance</h1>
+    
+    <div class="visualization">
+        <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/1e496cf17629a2b296e72d1f1c0c9a80/b8cee08c.png" alt="Drivers Chart">
+        <div class="chart-caption"><strong>Figure 3:</strong> Pareto analysis shows top 3 factors account for 67% of churn. Directly guides prioritization of retention initiatives.</div>
+    </div>
+    
+    <h2>Root Cause Analysis</h2>
+    <p>The <span class="highlight">horizontal bar</span> applies Pareto principle: shipping cost (85) + service quality (72) + product range (68) = 67% of total impact. Immediate actionability: reduce shipping, improve response time, expand catalog.</p>
+    
+    <table>
+        <tr>
+            <th>Factor</th>
+            <th>Score</th>
+            <th>% Impact</th>
+            <th>Action</th>
+        </tr>
+        <tr>
+            <td>Shipping Cost</td>
+            <td>85</td>
+            <td>25%</td>
+            <td>Free shipping ≥$50</td>
+        </tr>
+        <tr>
+            <td>Service Quality</td>
+            <td>72</td>
+            <td>21%</td>
+            <td>24/7, 4h response</td>
+        </tr>
+        <tr>
+            <td>Product Range</td>
+            <td>68</td>
+            <td>20%</td>
+            <td>Expand +40%</td>
+        </tr>
+    </table>
+    
+    <div class="visualization">
+        <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/1e496cf17629a2b296e72d1f1c0c9a80/11f8d7b5-836a-4ae5-a477-1d91037f743a/27a26ff9.png" alt="Correlation Chart">
+        <div class="chart-caption"><strong>Figure 4:</strong> Correlation heatmap ranks predictive features. Purchase frequency (-0.82) strongest protective factor. Support tickets (+0.65) strongest risk.</div>
+    </div>
+    
+    <h2>Predictive Features</h2>
+    <p>Heatmap reveals feature importance: purchase frequency (-0.82), CLV (-0.78), engagement (-0.75) are strong negative predictors. Support tickets (+0.65), returns (+0.58) are positive risk indicators. Enables early churn prediction and proactive intervention.</p>
+    
+    <div class="footer">Page 3 of 5</div>
+</div>
+
+<!-- PAGE 5: DISTRIBUTION & STRATEGIES -->
+<div class="page">
+    <h1>Distribution & Strategic Recommendations</h1>
+    
+    <div class="visualization">
+        <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/1e496cf17629a2b296e72d1f1c0c9a80/c2b71822-0024-4604-9b60-d5199d1ffd75/a684ea2d.png" alt="Reasons Chart">
+        <div class="chart-caption"><strong>Figure 5:</strong> Pie chart shows 35% switched to competitors, 28% poor experience, 22% cost. Enables targeted intervention by reason category.</div>
+    </div>
+    
+    <h2>Distribution Analysis</h2>
+    <p>The <span class="highlight">pie chart</span> shows competitive pressure dominant (35%), followed by poor experience (28%) and cost (22%). This breakdown enables targeted campaigns addressing each reason category with customized retention offers.</p>
+    
+    <h2>Action Plan</h2>
+    <div class="recommendation-box">
+        <strong>1. Shipping:</strong> Free shipping ≥$50; reduce cost $8→$4 via partnerships. Expected: 15-20% reduction in shipping-driven churn.
+    </div>
+    
+    <div class="recommendation-box">
+        <strong>2. Service:</strong> 24/7 support, 4-hour response (vs. 48h), AI chatbots. Expected: 12-18% improvement in service retention.
+    </div>
+    
+    <div class="recommendation-box">
+        <strong>3. Competitive Positioning:</strong> Dynamic pricing, 2% loyalty cashback, Q2-Q3 promotions. Expected: 18-25% reduction in competitor-driven churn.
+    </div>
+    
+    <div class="recommendation-box">
+        <strong>4. Dormant Reactivation:</strong> Win-back campaigns 15-20% discount for 90+ day inactive. Target 650 dormant customers. Expected: 8-12% reactivation.
+    </div>
+    
+    <div class="recommendation-box">
+        <strong>5. Predictive ML:</strong> Model using purchase frequency, CLV, engagement. Identify at-risk 30 days pre-churn. Expected: 25-30% prevention rate.
+    </div>
+    
+    <h2>Expected Outcome</h2>
+    <p><strong>Result:</strong> Current churn = 937/year (12.5% × 7,500). Implementation reduces 30-40% = 281-375 saved customers at $400 CLV = <strong>$112K-$150K revenue protection</strong> with $25K implementation cost = <strong>350-500% ROI.</strong></p>
+    
+    <div class="footer">Page 4 of 5</div>
+</div>
+
+<!-- PAGE 6: VISUALIZATION SUMMARY -->
+<div class="page">
+    <h1>Visualization Summary</h1>
+    
+    <table style="margin-top: 14px;">
+        <tr>
+            <th>Chart Type</th>
+            <th>Use Case</th>
+            <th>Key Insight</th>
+        </tr>
+        <tr>
+            <td><strong>Time-Series Line</strong></td>
+            <td>12-month trend tracking</td>
+            <td>Seasonal patterns, inflection points</td>
+        </tr>
+        <tr>
+            <td><strong>Stacked Bar</strong></td>
+            <td>Multi-segment comparison</td>
+            <td>Segment vulnerability mapping</td>
+        </tr>
+        <tr>
+            <td><strong>Horizontal Bar</strong></td>
+            <td>Ranked factor analysis</td>
+            <td>Pareto prioritization (80/20)</td>
+        </tr>
+        <tr>
+            <td><strong>Correlation Heatmap</strong></td>
+            <td>Feature importance</td>
+            <td>Predictive power identification</td>
+        </tr>
+        <tr>
+            <td><strong>Pie Chart</strong></td>
+            <td>Distribution breakdown</td>
+            <td>Proportional dominance</td>
+        </tr>
+    </table>
+    
+    <div class="section-divider"></div>
+    
+    <h2>Conclusion</h2>
+    
+    <p>Strategic visualization selection transforms raw churn data into actionable insights. Five complementary techniques revealed: <strong>(1)</strong> seasonal vulnerability (July peak), <strong>(2)</strong> segment risk hierarchy (dormant = 65% churn), <strong>(3)</strong> Pareto drivers (3 factors = 67% impact), <strong>(4)</strong> predictive features (purchase frequency r = -0.82), <strong>(5)</strong> intervention opportunities (win-back, dynamic pricing).</p>
+    
+    <p><strong>Result:</strong> Data-driven roadmap enabling 30-40% churn reduction and $112K-$150K annual revenue protection. Demonstrates power of combining multiple visualization techniques for comprehensive stakeholder communication and strategic decision-making.</p>
+    
+    <div class="footer">
+        <p style="margin: 4px 0;">E-Commerce Customer Churn Analysis | December 2025</p>
+        <p style="margin: 4px 0;">5-Page Visualization Case Study | 7,500+ Customers | Minimal Text, Maximum Insight</p>
+    </div>
+</div>
+
+</body>
+</html>
